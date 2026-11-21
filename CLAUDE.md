@@ -39,7 +39,3 @@ npm run images                  # regenerate favicon + social card (scripts/og/m
 
 - Analytics: Amplitude (US project) loads only after consent. The consent banner and gate are in `quartz/plugins/emitters/componentResources.ts` (choice in localStorage `analytics-consent`), styles in `custom.scss`, privacy page `content/Personvern.md` (`unlisted: true`, so it stays out of the graph and sitemap; linked from the footer). Keep the privacy page in sync if tracking changes (new events, retention, provider).
 - The Amplitude key only works in the US data center, so `serverZone: US`.
-
-## Gotchas
-
-- In Git Bash, `cd` into this folder fails because fnm's cd hook trips on `.node-version`. Use absolute paths instead.
