@@ -204,6 +204,8 @@
     selected = slug
     // Analytics: window.amplitude only exists after consent (see componentResources.ts).
     window.amplitude?.track("Graph Note Opened", { note: slug, title: index[slug].title, source })
+    window.posthog?.capture("graph_note_opened", { note: slug, title: index[slug].title, source })
+    window.posthog?.logger?.info?.("graph note opened", { note: slug, source })
     const node = nodes.find((n) => n.id === slug)
     if (node && !isPhone()) graph.centerAt(node.x, node.y, 600)
     if (isPhone()) setCollapsed(true)
@@ -248,9 +250,10 @@
     select(slug, "link")
   })
 
-  box.querySelector(".home-graph-open").addEventListener("click", () =>
-    window.amplitude?.track("Graph Page Opened", { note: selected }),
-  )
+  box.querySelector(".home-graph-open").addEventListener("click", () => {
+    window.amplitude?.track("Graph Page Opened", { note: selected })
+    window.posthog?.capture("graph_page_opened", { note: selected })
+  })
 
   // force-graph needs explicit pixel sizes; keep it matched to its box.
   new ResizeObserver(() => graph.width(el.clientWidth).height(el.clientHeight)).observe(el)

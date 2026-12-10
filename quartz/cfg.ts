@@ -60,6 +60,11 @@ export type Analytics =
       apiKey: string
       /** Data center the Amplitude project lives in. Defaults to "US". */
       serverZone?: "US" | "EU"
+      /** PostHog project (public token + ingestion host). Loads after the same consent as Amplitude. */
+      posthog?: {
+        apiKey: string
+        host: string
+      }
     }
 
 export interface GlobalConfiguration {

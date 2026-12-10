@@ -10,6 +10,10 @@ configuration:
     provider: amplitude
     apiKey: 6733ef8f4eb5a90eca967e94b52b67ca
     serverZone: US # the key only works in the US data centre
+    # PostHog (public project token, EU cloud) loads after the same consent as Amplitude.
+    posthog:
+      apiKey: phc_mdkxiajdjYmAvAnyRev6WihK4LQbBh62hYuviH7G2ea2
+      host: https://eu.i.posthog.com
   locale: nb-NO
   baseUrl: jokvalen.no
   ignorePatterns:

@@ -269,7 +269,30 @@ function addGlobalPageResources(ctx: BuildCtx, componentResources: ComponentReso
       const getConsent = () => { try { return localStorage.getItem(consentKey) } catch { return null } };
       const setConsent = (value) => { try { localStorage.setItem(consentKey, value) } catch {} };
 
+      // PostHog (token + host from quartz.config.yaml) follows the same consent as Amplitude.
+      const posthogConfig = ${JSON.stringify(cfg.analytics.posthog ?? null)};
+      const loadPostHog = () => {
+        if (!posthogConfig) return;
+        if (window.posthog?.__loaded) return window.posthog.opt_in_capturing();
+        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+        window.posthog.init(posthogConfig.apiKey, {
+          api_host: posthogConfig.host,
+          defaults: '2026-08-30',
+          // Uncaught errors and unhandled rejections (window.onerror / onunhandledrejection) -> $exception
+          capture_exceptions: true,
+          // Logs: only the posthog.logger lines written in this script and home-graph.js are
+          // sent. captureConsoleLogs stays off so the site's console output is not exported.
+          logs: { serviceName: 'jokvalen-web', environment: 'production' },
+          loaded: (ph) => {
+            // A stored opt-out from an earlier "Avslå" would otherwise silently drop events.
+            if (ph.has_opted_out_capturing()) ph.opt_in_capturing();
+            ph.logger?.info('posthog_logging_ready', { path: location.pathname });
+          },
+        });
+      };
+
       const loadAmplitude = () => {
+        loadPostHog();
         if (window.amplitude) return window.amplitude.setOptOut?.(false);
         const amplitudeScript = document.createElement('script');
         amplitudeScript.src = '${cdn}/script/${apiKey}.js';
@@ -301,6 +324,7 @@ function addGlobalPageResources(ctx: BuildCtx, componentResources: ComponentReso
       // Withdrawing consent: stop tracking and remove Amplitude's stored ID (cookies and
       // localStorage keys start with AMP_).
       const removeAmplitude = () => {
+        window.posthog?.opt_out_capturing?.();
         window.amplitude?.setOptOut?.(true);
         document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => n.startsWith('AMP_'))
           .forEach((n) => { document.cookie = n + '=; Max-Age=0; path=/; domain=' + location.hostname; document.cookie = n + '=; Max-Age=0; path=/' });
@@ -335,18 +359,29 @@ function addGlobalPageResources(ctx: BuildCtx, componentResources: ComponentReso
       // usually unloads right after, so send with sendBeacon. Graph events: home-graph.js.
       document.addEventListener('click', (e) => {
         const a = e.target.closest?.('a[href]');
-        if (!a || !window.amplitude) return;
+        if (!a || !(window.amplitude || window.posthog)) return;
         const url = new URL(a.href, location.href);
         const isEmail = url.protocol === 'mailto:';
         if (!isEmail && url.host === location.host) return;
         const host = url.hostname.replace(/^www\\./, '');
+        const linkType = isEmail ? 'email' : host.includes('linkedin.com') ? 'linkedin' : host.includes('github.com') ? 'github' : 'other';
+        const placement = a.closest('footer') ? 'footer' : 'content';
+        window.posthog?.capture('outbound_link_clicked', {
+          link_type: linkType,
+          link_domain: isEmail ? null : host,
+          link_url: isEmail ? null : url.href,
+          link_text: isEmail ? null : a.textContent.trim(),
+          placement,
+        });
+        window.posthog?.logger?.info?.('outbound_link_clicked', { link_type: linkType, placement });
+        if (!window.amplitude) return;
         window.amplitude.setTransport?.('beacon');
         window.amplitude.track('Outbound Link Clicked', {
-          link_type: isEmail ? 'email' : host.includes('linkedin.com') ? 'linkedin' : host.includes('github.com') ? 'github' : 'other',
+          link_type: linkType,
           link_domain: isEmail ? null : host,
           link_url: isEmail ? null : url.href,
           link_text: a.textContent.trim(),
-          placement: a.closest('footer') ? 'footer' : 'content',
+          placement,
         });
         window.amplitude.flush?.();
       }, true);
