@@ -80,6 +80,11 @@ body[data-slug="index"] {
     position: absolute;
     inset: 0;
     overflow: hidden;
+    // Android Chrome flashes a tap highlight / selection on the canvas on taps and long presses.
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
   // Title card floating over the graph: value proposition, then links.
