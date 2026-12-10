@@ -5,6 +5,8 @@
   const el = document.getElementById("home-graph")
   const box = document.getElementById("home-graph-info")
   if (!el || !box) return
+  // A long press on the canvas would otherwise open Chrome's context menu (Android).
+  el.addEventListener("contextmenu", (e) => e.preventDefault())
 
   // Phones: the title card can collapse to just the title, and does so the
   // first time the visitor touches the graph or opens a note, so the graph gets the space.
