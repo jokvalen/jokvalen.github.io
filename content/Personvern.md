@@ -1,26 +1,26 @@
 ---
 title: "Personvern"
 unlisted: true
-socialDescription: "Hvordan jokvalen.no bruker Amplitude til statistikk, hva som lagres, og hvordan du endrer samtykket ditt."
+socialDescription: "Hvordan jokvalen.no bruker PostHog til statistikk uten informasjonskapsler, hva som samles inn, og hvordan du reserverer deg."
 ---
 
 Jo Aleksander Bakke Kvalen er ansvarlig for jokvalen.no. Spørsmål om personvern: [jo@jokvalen.no](mailto:jo@jokvalen.no).
 
-## Statistikk med Amplitude
+## Statistikk med PostHog
 
-Hvis du godtar, bruker jeg Amplitude til å se hvordan nettstedet brukes: hvilke sider som besøkes, i hvilken rekkefølge, og omtrent hvor lenge. Det hjelper meg å forstå hva som er nyttig. Avslår du, lastes ikke Amplitude i det hele tatt.
+Jeg bruker PostHog til å se hvordan nettstedet brukes: hvilke sider som besøkes, hvor besøkende kommer fra, og omtrent hvor lenge de blir. Det hjelper meg å forstå hva som er nyttig. Statistikken bruker ingen informasjonskapsler og lagrer ingenting på enheten din.
 
-- **Hva som samles inn:** sidene du ser, hvilke notater du åpner i grafen på forsiden, klikk på lenker til andre nettsteder (for eksempel LinkedIn) og på e-postlenken, tidspunkt, nettleser, enhetstype og omtrentlig sted (land og by). IP-adressen din lagres ikke.
-- **Hva som lagres på enheten din:** en tilfeldig ID i en informasjonskapsel og i nettleserens lokale lagring, slik at flere besøk kan knyttes sammen. Den sier ikke hvem du er.
-- **Hvor dataene havner:** hos Amplitude, Inc. i USA. Amplitude er med i EU–US Data Privacy Framework.
-- **Hvor lenge:** så lenge jeg bruker Amplitude til dette nettstedet. Slutter jeg, sletter jeg prosjektet og dataene.
-- **Grunnlag:** samtykket ditt. Du kan trekke det tilbake når som helst, og da slettes ID-en fra nettleseren din.
+- **Hva som samles inn:** sidene du ser og hvor lenge, hvilket nettsted du kom fra, hvilke notater du åpner i grafen på forsiden, klikk på lenker til andre nettsteder (for eksempel LinkedIn) og på e-postlenken, tidspunkt, nettleser, operativsystem, enhetstype og omtrentlig sted (land og by).
+- **Hvordan besøk telles:** PostHog lager en tilfeldig kode av IP-adressen og nettleseren din sammen med en verdi som byttes hver dag. Da kan sidene du ser samme dag knyttes sammen, men ikke besøk på ulike dager. IP-adressen brukes til å anslå stedet og lagres ikke.
+- **Hvor dataene havner:** hos PostHog Cloud EU, med lagring i Frankfurt i Tyskland.
+- **Hvor lenge:** dataene slettes automatisk etter 12 måneder.
+- **Grunnlag:** min berettigede interesse i å forstå hvordan nettstedet brukes. Du kan reservere deg med knappen under. Nettleseren husker valget, og da lastes ikke PostHog. Har du slått på «Do Not Track» i nettleseren, telles du heller ikke.
 
-<button type="button" class="consent-reset">Endre samtykke</button>
+<button type="button" class="analytics-optout">Ikke tell besøkene mine</button>
 
 ## Annet som ikke krever samtykke
 
-- Valget ditt om statistikk og om lys eller mørk modus lagres i nettleseren din, så du slipper å velge på nytt.
+- Om du har reservert deg mot statistikk, og om du har valgt lys eller mørk modus, lagres i nettleseren din, så du slipper å velge på nytt.
 - Nettstedet ligger på GitHub Pages, og skrifttyper og noen skript hentes fra Google Fonts og jsDelivr. Som med alle nettsteder ser disse tjenestene IP-adressen din når siden lastes.
 
 ## Rettighetene dine

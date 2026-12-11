@@ -4,12 +4,13 @@ configuration:
   pageTitleSuffix: " – Jo Kvalen" # not on the homepage, see Head.tsx
   enableSPA: false # full page loads, so the homepage graph script always runs
   enablePopovers: true
-  # Amplitude loads only after consent (banner + /personvern). Custom provider and
-  # consent script in quartz/plugins/emitters/componentResources.ts. Set to null to turn off.
+  # PostHog (EU cloud) in cookieless mode: nothing stored on the visitor's device, so no
+  # consent banner; opt-out on /personvern. Custom provider in
+  # quartz/plugins/emitters/componentResources.ts. Set to null to turn off.
   analytics:
-    provider: amplitude
-    apiKey: 6733ef8f4eb5a90eca967e94b52b67ca
-    serverZone: US # the key only works in the US data centre
+    provider: posthog-cookieless
+    apiKey: phc_mdkxiajdjYmAvAnyRev6WihK4LQbBh62hYuviH7G2ea2 # public project token
+    host: https://eu.i.posthog.com
   locale: nb-NO
   baseUrl: jokvalen.no
   ignorePatterns:
