@@ -10,8 +10,8 @@ Jo Aleksander Bakke Kvalen er ansvarlig for jokvalen.no. Spørsmål om personver
 
 Jeg bruker PostHog til å se hvordan nettstedet brukes: hvilke sider som besøkes, hvor besøkende kommer fra, og omtrent hvor lenge de blir. Det hjelper meg å forstå hva som er nyttig. Statistikken bruker ingen informasjonskapsler og lagrer ingenting på enheten din.
 
-- **Hva som samles inn:** sidene du ser og hvor lenge, hvilket nettsted du kom fra, hvilke notater du åpner i grafen på forsiden, klikk på lenker til andre nettsteder (for eksempel LinkedIn) og på e-postlenken, tidspunkt, nettleser, operativsystem, enhetstype og omtrentlig sted (land og by).
-- **Hvordan besøk telles:** PostHog lager en tilfeldig kode av IP-adressen og nettleseren din sammen med en verdi som byttes hver dag. Da kan sidene du ser samme dag knyttes sammen, men ikke besøk på ulike dager. IP-adressen brukes til å anslå stedet og lagres ikke.
+- **Hva som samles inn:** sidene du ser og hvor lenge, hvilket nettsted du kom fra, hvilke notater du åpner i grafen på forsiden, klikk på lenker til andre nettsteder (for eksempel LinkedIn) og på e-postlenken, tidspunkt, nettleser, operativsystem, enhetstype, språk, tidssone og skjermstørrelse. Hvor du befinner deg, registreres ikke.
+- **Hvordan besøk telles:** PostHog lager en tilfeldig kode av IP-adressen og nettleseren din sammen med en verdi som byttes hver dag. Da kan sidene du ser samme dag knyttes sammen, men ikke besøk på ulike dager. IP-adressen brukes bare til å lage koden og lagres ikke.
 - **Hvor dataene havner:** hos PostHog Cloud EU, med lagring i Frankfurt i Tyskland.
 - **Hvor lenge:** dataene slettes automatisk etter 12 måneder.
 - **Grunnlag:** min berettigede interesse i å forstå hvordan nettstedet brukes. Du kan reservere deg med knappen under. Nettleseren husker valget, og da lastes ikke PostHog. Har du slått på «Do Not Track» i nettleseren, telles du heller ikke.
