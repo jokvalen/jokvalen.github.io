@@ -20,7 +20,7 @@ npm run images                  # regenerate favicon + social card (scripts/og/m
 - `quartz/static/home-graph.js` — full-size graph on the homepage (force-graph, data from `/static/contentIndex.json`). Clicking a node shows the note in an info box; "Åpne siden" only shows when the text is cut off.
 - `content/index.md` — homepage intro text plus the graph markup and script tags.
 - `quartz/styles/custom.scss` — homepage layout, info box, header bar, 800px note column.
-- `quartz/cfg.ts` + `quartz/plugins/emitters/componentResources.ts` — added an `amplitude` analytics provider, and a script that makes dark mode the default. These are core Quartz files, so expect merge conflicts here on `git pull upstream v5`.
+- `quartz/cfg.ts` + `quartz/plugins/emitters/componentResources.ts` — added a `posthog-cookieless` analytics provider (own name, so upstream's `posthog` branch stays untouched), and a script that makes dark mode the default. These are core Quartz files, so expect merge conflicts here on `git pull upstream v5`.
 - `quartz/components/Head.tsx` (core file, expect merge conflicts) — canonical link, homepage URL as `/` (not `/index`), `og:locale`, `og:type=profile` on Om meg, no title suffix on the homepage, `seoTitle` frontmatter override, and JSON-LD from `quartz/components/structuredData.ts` (WebSite + Person on the homepage, ProfilePage on Om meg). Keep the Person facts there in sync with `content/Om meg.md` and `content/llms.txt`.
 - `content/robots.txt` and `content/llms.txt` — copied as-is to the site root.
 
@@ -37,5 +37,5 @@ npm run images                  # regenerate favicon + social card (scripts/og/m
 
 ## Open items
 
-- Analytics: Amplitude (US project) loads only after consent. The consent banner and gate are in `quartz/plugins/emitters/componentResources.ts` (choice in localStorage `analytics-consent`), styles in `custom.scss`, privacy page `content/Personvern.md` (`unlisted: true`, so it stays out of the graph and sitemap; linked from the footer). Keep the privacy page in sync if tracking changes (new events, retention, provider).
-- The Amplitude key only works in the US data center, so `serverZone: US`.
+- Analytics: PostHog Cloud EU in cookieless mode (`cookieless_mode: 'always'`), so nothing is stored on the visitor's device and there is no consent banner. Only page views, page leave and three custom events (`outbound_link_clicked`, `graph_note_opened`, `graph_page_opened`); autocapture, replay, heatmaps, surveys and exception capture are off in the init call. The PostHog project needs "Cookieless server hash mode" and "Discard client IP data" turned on. Opt-out button `.analytics-optout` on `content/Personvern.md` (stores `denied` in localStorage `analytics-consent`; `respect_dnt` is on too). The privacy page is `unlisted: true`, so it stays out of the graph and sitemap; linked from the footer. Keep it in sync if tracking changes (new events, retention, provider).
+- Amplitude was used until December 2026 (US project "jokvalen.no", appId 873031). The privacy page promised to delete it when no longer used: delete the Amplitude project once PostHog is live. The `AMP_*` cleanup in componentResources.ts can be removed after 2027-12, when the old cookies have expired.

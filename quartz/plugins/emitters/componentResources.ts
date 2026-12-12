@@ -256,108 +256,78 @@ function addGlobalPageResources(ctx: BuildCtx, componentResources: ComponentReso
 
       document.head.appendChild(rybbitScript);
     `)
-  } else if (cfg.analytics?.provider === "amplitude") {
+  } else if (cfg.analytics?.provider === "posthog-cookieless") {
+    // Own provider name, so upstream's "posthog" branch above stays untouched (fewer merge conflicts).
     const apiKey = cfg.analytics.apiKey
-    const serverZone = cfg.analytics.serverZone ?? "US"
-    // EU projects must load from (and send to) Amplitude's EU domain.
-    const cdn = serverZone === "EU" ? "https://cdn.eu.amplitude.com" : "https://cdn.amplitude.com"
-    // Consent first (Norwegian ekomloven § 3-15): Amplitude only loads after "Godta".
-    // The choice is kept in localStorage; a .consent-reset button (on /personvern)
-    // shows the banner again. Styles: .consent-banner in quartz/styles/custom.scss.
+    const host = cfg.analytics.host ?? "https://eu.i.posthog.com"
+    // Cookieless mode: PostHog stores nothing on the visitor's device (no cookies, no local
+    // storage), which is why there is no consent banner (ekomloven § 3-15). Visitors are
+    // counted with a daily-salted hash of IP + user agent on PostHog's side. Requires
+    // "Cookieless server hash mode" in the PostHog project settings, or events are dropped.
+    // Opt-out: the .analytics-optout button on /personvern stores 'denied' under
+    // analytics-consent (same key and value as the old banner's "Avslå", so those visitors stay out).
     componentResources.afterDOMLoaded.push(`
       const consentKey = 'analytics-consent';
-      const getConsent = () => { try { return localStorage.getItem(consentKey) } catch { return null } };
-      const setConsent = (value) => { try { localStorage.setItem(consentKey, value) } catch {} };
+      const optedOut = () => { try { return localStorage.getItem(consentKey) === 'denied' } catch { return false } };
 
-      const loadAmplitude = () => {
-        if (window.amplitude) return window.amplitude.setOptOut?.(false);
-        const amplitudeScript = document.createElement('script');
-        amplitudeScript.src = '${cdn}/script/${apiKey}.js';
-        amplitudeScript.defer = true;
-        amplitudeScript.onload = () => {
-          // Page views + sessions only, and Amplitude does not store the IP address.
-          window.amplitude.init('${apiKey}', {
-            serverZone: '${serverZone}',
-            trackingOptions: { ipAddress: false },
-            autocapture: {
-              pageViews: { trackHistoryChanges: 'pathOnly' },
-              sessions: true,
-              attribution: false,
-              formInteractions: false,
-              fileDownloads: false,
-              elementInteractions: false,
-            },
-          });
-          // Full page loads (enableSPA: false): send whatever is queued with sendBeacon
-          // when the page is left, e.g. "Åpne siden" in the graph or an outbound link.
-          addEventListener('pagehide', () => {
-            window.amplitude.setTransport?.('beacon');
-            window.amplitude.flush?.();
-          });
-        };
-        document.head.appendChild(amplitudeScript);
-      };
+      // Amplitude (until Dec 2026) left an ID in AMP_* cookies and localStorage keys for
+      // visitors who accepted it; remove it. Can go once those cookies have expired (2027-12).
+      document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => n.startsWith('AMP_'))
+        .forEach((n) => { document.cookie = n + '=; Max-Age=0; path=/; domain=' + location.hostname; document.cookie = n + '=; Max-Age=0; path=/' });
+      try { Object.keys(localStorage).filter((k) => k.startsWith('AMP_')).forEach((k) => localStorage.removeItem(k)) } catch {}
 
-      // Withdrawing consent: stop tracking and remove Amplitude's stored ID (cookies and
-      // localStorage keys start with AMP_).
-      const removeAmplitude = () => {
-        window.amplitude?.setOptOut?.(true);
-        document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => n.startsWith('AMP_'))
-          .forEach((n) => { document.cookie = n + '=; Max-Age=0; path=/; domain=' + location.hostname; document.cookie = n + '=; Max-Age=0; path=/' });
-        try { Object.keys(localStorage).filter((k) => k.startsWith('AMP_')).forEach((k) => localStorage.removeItem(k)) } catch {}
-      };
-
-      const showBanner = () => {
-        if (document.querySelector('.consent-banner')) return;
-        const banner = document.createElement('div');
-        banner.className = 'consent-banner';
-        banner.setAttribute('role', 'dialog');
-        banner.setAttribute('aria-label', 'Samtykke til statistikk');
-        banner.innerHTML =
-          '<p>Kan jeg bruke Amplitude til statistikk over hvordan nettstedet brukes? <a href="/personvern">Les mer</a></p>' +
-          '<div class="consent-buttons"><button type="button" data-consent="granted">Godta</button>' +
-          '<button type="button" data-consent="denied">Avslå</button></div>';
-        banner.addEventListener('click', (e) => {
-          const choice = e.target.closest('button')?.dataset.consent;
-          if (!choice) return;
-          setConsent(choice);
-          banner.remove();
-          if (choice === 'granted') loadAmplitude(); else removeAmplitude();
+      if (!optedOut()) {
+        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+        window.posthog.init('${apiKey}', {
+          api_host: '${host}',
+          cookieless_mode: 'always',
+          person_profiles: 'identified_only', // identify() is never called, so every visitor stays anonymous
+          respect_dnt: true,
+          // Page views and time on page only. Every page is a full load (enableSPA: false), so
+          // one $pageview per load; no 'nav' listener, which would count each page twice.
+          capture_pageview: true,
+          capture_pageleave: true,
+          autocapture: false,
+          rageclick: false,
+          capture_dead_clicks: false,
+          capture_heatmaps: false,
+          capture_exceptions: false,
+          capture_performance: false,
+          disable_session_recording: true,
+          disable_surveys: true,
+          // Only loaded when our own opt-out is not set, so any opt-out PostHog kept is stale.
+          loaded: (ph) => { if (ph.has_opted_out_capturing()) ph.clear_opt_in_out_capturing() },
         });
-        document.body.appendChild(banner);
-      };
-
-      const consent = getConsent();
-      if (consent === 'granted') loadAmplitude();
-      else if (consent !== 'denied') showBanner();
+      }
 
       // Outbound clicks (LinkedIn, GitHub, email etc.): the site's conversions. The page
-      // usually unloads right after, so send with sendBeacon. Graph events: home-graph.js.
+      // usually unloads right after, so send at once with sendBeacon. Graph events: home-graph.js.
       document.addEventListener('click', (e) => {
         const a = e.target.closest?.('a[href]');
-        if (!a || !window.amplitude) return;
+        if (!a || !window.posthog) return;
         const url = new URL(a.href, location.href);
         const isEmail = url.protocol === 'mailto:';
         if (!isEmail && url.host === location.host) return;
         const host = url.hostname.replace(/^www\\./, '');
-        window.amplitude.setTransport?.('beacon');
-        window.amplitude.track('Outbound Link Clicked', {
+        window.posthog.capture('outbound_link_clicked', {
           link_type: isEmail ? 'email' : host.includes('linkedin.com') ? 'linkedin' : host.includes('github.com') ? 'github' : 'other',
           link_domain: isEmail ? null : host,
           link_url: isEmail ? null : url.href,
           link_text: a.textContent.trim(),
           placement: a.closest('footer') ? 'footer' : 'content',
-        });
-        window.amplitude.flush?.();
+        }, { transport: 'sendBeacon', send_instantly: true });
       }, true);
 
-      document.querySelectorAll('.consent-reset').forEach((button) =>
+      // Opt-out toggle on /personvern. Opting back in takes effect from the next page load.
+      document.querySelectorAll('.analytics-optout').forEach((button) => {
+        const label = () => { button.textContent = optedOut() ? 'Tillat statistikk igjen' : 'Ikke tell besøkene mine' };
+        label();
         button.addEventListener('click', () => {
-          try { localStorage.removeItem(consentKey) } catch {}
-          removeAmplitude();
-          showBanner();
-        }),
-      );
+          try { optedOut() ? localStorage.removeItem(consentKey) : localStorage.setItem(consentKey, 'denied') } catch {}
+          if (optedOut()) window.posthog?.opt_out_capturing?.();
+          label();
+        });
+      });
     `)
   }
 

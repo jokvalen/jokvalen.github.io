@@ -56,10 +56,12 @@ export type Analytics =
       host?: string
     }
   | {
-      provider: "amplitude"
+      /** PostHog in cookieless mode, with an opt-out on /personvern (componentResources.ts). */
+      provider: "posthog-cookieless"
+      /** Public project token (phc_…). */
       apiKey: string
-      /** Data center the Amplitude project lives in. Defaults to "US". */
-      serverZone?: "US" | "EU"
+      /** Ingestion host. Defaults to PostHog Cloud EU, https://eu.i.posthog.com. */
+      host?: string
     }
 
 export interface GlobalConfiguration {
